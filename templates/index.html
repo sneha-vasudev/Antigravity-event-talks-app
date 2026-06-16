@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Tracker & Broadcaster</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <i class="fa-solid fa-database logo-icon"></i>
+                <div class="logo-text">
+                    <h1>BigQuery</h1>
+                    <span>Release Notes Hub</span>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <span id="last-updated-text" class="status-text">Not loaded</span>
+                <button id="btn-refresh" class="btn btn-primary" title="Refresh Release Notes">
+                    <i class="fa-solid fa-arrows-rotate icon-spinner" id="refresh-icon"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Left Panel: Release Notes Feed -->
+            <section class="feed-section">
+                <!-- Filters & Search Bar -->
+                <div class="controls-card">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="search-input" placeholder="Search updates, keywords, features...">
+                        <button id="btn-clear-search" class="clear-btn" style="display: none;"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <span class="filter-label">Filter by type:</span>
+                        <div class="filter-pills" id="filter-pills-container">
+                            <button class="pill active" data-type="all">All</button>
+                            <button class="pill" data-type="Feature">Features</button>
+                            <button class="pill" data-type="Issue">Issues</button>
+                            <button class="pill" data-type="Deprecation">Deprecations</button>
+                            <button class="pill" data-type="Breaking Change">Breaking Changes</button>
+                            <button class="pill" data-type="Update">Others</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feed Container -->
+                <div class="feed-container">
+                    <!-- Shimmer Loader (Shown during load) -->
+                    <div id="feed-loader" class="hidden">
+                        <div class="loader-card"></div>
+                        <div class="loader-card"></div>
+                        <div class="loader-card"></div>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="empty-state" class="empty-state hidden">
+                        <i class="fa-solid fa-face-frown empty-icon"></i>
+                        <h3>No release notes found</h3>
+                        <p>Try resetting your search query or filter criteria.</p>
+                        <button class="btn btn-secondary" id="btn-reset-filters">Reset Filters</button>
+                    </div>
+
+                    <!-- Timeline Notes -->
+                    <div id="notes-timeline" class="notes-timeline">
+                        <!-- Release Cards Dynamically Generated Here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: X/Twitter Broadcast Composer -->
+            <section class="composer-section">
+                <div class="composer-card sticky-sidebar">
+                    <div class="composer-header">
+                        <i class="fa-brands fa-x-twitter twitter-logo"></i>
+                        <h2>X / Twitter Broadcast</h2>
+                    </div>
+                    
+                    <div class="composer-body">
+                        <!-- Source Note Preview -->
+                        <div id="composer-preview" class="composer-preview-box empty">
+                            <div class="preview-placeholder">
+                                <i class="fa-solid fa-bullhorn placeholder-icon"></i>
+                                <p>Select any release note from the feed to draft a tweet instantly.</p>
+                            </div>
+                            <div class="preview-content hidden">
+                                <div class="preview-meta">
+                                    <span class="preview-date" id="preview-date">June 15, 2026</span>
+                                    <span class="badge" id="preview-type">Feature</span>
+                                </div>
+                                <p id="preview-text" class="preview-snippet">Text of the release note...</p>
+                            </div>
+                        </div>
+
+                        <!-- Editor -->
+                        <div class="editor-container">
+                            <label for="tweet-text">Compose Post</label>
+                            <textarea id="tweet-text" rows="6" placeholder="Draft your tweet here... (Select a release note to auto-generate)"></textarea>
+                            
+                            <!-- Character Count and Warning -->
+                            <div class="editor-footer">
+                                <div class="char-count-wrapper">
+                                    <span id="char-count">0</span> / 280
+                                </div>
+                                <div class="char-progress-bar">
+                                    <div id="char-progress" class="char-progress"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="composer-footer">
+                        <button id="btn-tweet" class="btn btn-twitter btn-full" disabled>
+                            <i class="fa-brands fa-x-twitter"></i>
+                            <span>Post to X</span>
+                        </button>
+                        <button id="btn-copy-tweet" class="btn btn-secondary btn-full" disabled>
+                            <i class="fa-regular fa-copy"></i>
+                            <span>Copy Text</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer-bar">
+            <p>&copy; 2026 BigQuery Release Notes Hub. Powered by Flask & Vanilla JS.</p>
+        </footer>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden">
+        <i id="toast-icon" class="fa-solid fa-check-circle"></i>
+        <span id="toast-message">Action successful!</span>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
